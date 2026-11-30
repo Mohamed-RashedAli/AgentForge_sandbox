@@ -6,6 +6,7 @@ from app.products.router import router as products_router
 from app.cart.router import router as cart_router
 from app.cart.update_router import router as update_cart_router
 from app.cart.delete_router import router as delete_cart_router
+from app.cart.get_router import router as get_cart_router
 
 app = FastAPI()
 app.include_router(auth_router)
@@ -15,3 +16,4 @@ app.include_router(products_router)
 app.include_router(cart_router)
 app.include_router(update_cart_router)
 app.include_router(delete_cart_router)
+app.include_router(get_cart_router)
