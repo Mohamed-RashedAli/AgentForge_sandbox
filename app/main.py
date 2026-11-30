@@ -7,8 +7,10 @@ from app.cart.router import router as cart_router
 from app.cart.update_router import router as update_cart_router
 from app.cart.delete_router import router as delete_cart_router
 from app.cart.get_router import router as get_cart_router
+from app.auth.middleware import AuthMiddleware
 
 app = FastAPI()
+app.add_middleware(AuthMiddleware)
 app.include_router(auth_router)
 app.include_router(signin_router)
 app.include_router(users_router)
