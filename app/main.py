@@ -36,20 +36,3 @@ class LoginRequest(BaseModel):
 @app.get("/")
 def read_root():
     return {"message": "API status: OK"}
-
-
-@app.post("/api/login")
-def login(request: LoginRequest):
-    if not request.username or not request.password:
-        raise HTTPException(status_code=400, detail="Invalid credentials")
-    secret = os.getenv("JWT_SECRET")
-    if not secret:
-        raise HTTPException(status_code=500, detail="Server misconfiguration")
-    # Retrieve stored bcrypt hash for the user; for simplicity, use a single env var
-    stored_hash = os.getenv("USER_PASSWORD_HASH")
-    if not stored_hash:
-        raise HTTPException(status_code=500, detail="Server misconfiguration")
-    if not bcrypt.checkpw(request.password.encode(), stored_hash.encode()):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    token = jwt.encode({"sub": request.username}, secret, algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer"}
