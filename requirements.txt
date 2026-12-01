@@ -1,0 +1,1 @@
+fastapi[standard]\nuvicorn\nsqlmodel\npasslib[bcrypt]\n
