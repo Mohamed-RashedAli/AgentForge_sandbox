@@ -1,0 +1,1 @@
+from sqlmodel import SQLModel, create_engine, Session\n\nDATABASE_URL = \"sqlite:///./sqlite.db\"\nengine = create_engine(DATABASE_URL, echo=False)\n\ndef init_db() -> None:\n    SQLModel.metadata.create_all(engine)\n\ndef get_session() -> Session:\n    with Session(engine) as session:\n        yield session\n
