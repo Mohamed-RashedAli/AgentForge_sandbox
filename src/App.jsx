@@ -1,5 +1,5 @@
-import SignUp from "./SignUp";
+import SignIn from "./SignIn";
 
 export default function App() {
-  return <SignUp />;
+  return <SignIn />;
 }
