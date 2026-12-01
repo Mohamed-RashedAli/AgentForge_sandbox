@@ -1,0 +1,1 @@
+from fastapi import FastAPI\nfrom signup import router as signup_router\nfrom database import init_db\n\napp = FastAPI()\n\napp.include_router(signup_router)\n\n@app.on_event(\"startup\")\ndef on_startup():\n    init_db()\n
