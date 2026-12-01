@@ -1,40 +1,44 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlmodel import Session, select
+from fastapi import APIRouter, HTTPException, status, Body
+from pydantic import BaseModel, Field
 from typing import Annotated
-from pydantic import BaseModel, EmailStr, Field
-import os, hashlib, binascii
-
-from ..database import get_session
-from ..models import User
+import os
+from datetime import datetime, timedelta
+from jose import jwt
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-class SignupRequest(BaseModel):
-    username: str = Field(..., min_length=1)
-    email: EmailStr
-    password: str = Field(..., min_length=6)
 
-class SignupResponse(BaseModel):
-    id: int
-    username: str
-    email: EmailStr
+class SignInRequest(BaseModel):
+    identifier: str = Field(..., description="Email or username")
+    password: str = Field(..., description="Password")
 
-def hash_password(password: str) -> str:
-    salt = os.urandom(16)
-    dk = hashlib.pbkdf2_hmac('sha256', password.encode(), salt, 100_000)
-    return binascii.hexlify(salt).decode() + "$" + binascii.hexlify(dk).decode()
 
-@router.post("/signup", response_model=SignupResponse, status_code=status.HTTP_201_CREATED)
-def signup(
-    payload: SignupRequest,
-    session: Annotated[Session, Depends(get_session)]
-):
-    stmt = select(User).where((User.username == payload.username) | (User.email == payload.email))
-    existing = session.exec(stmt).first()
-    if existing:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists")
-    user = User(username=payload.username, email=payload.email, password_hash=hash_password(payload.password))
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-    return SignupResponse(id=user.id, username=user.username, email=user.email)
+class TokenResponse(BaseModel):
+    token: str
+
+
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
+    to_encode = data.copy()
+    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=15))
+    to_encode.update({"exp": expire})
+    secret_key = os.getenv("JWT_SECRET_KEY", "secret")
+    algorithm = os.getenv("JWT_ALGORITHM", "HS256")
+    return jwt.encode(to_encode, secret_key, algorithm=algorithm)
+
+
+@router.post("/signin", response_model=TokenResponse, status_code=status.HTTP_200_OK)
+def signin(payload: SignInRequest = Body(...)):
+    expected_identifier = os.getenv("AUTH_IDENTIFIER")
+    expected_password = os.getenv("AUTH_PASSWORD")
+    if not expected_identifier or not expected_password:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Auth credentials not configured",
+        )
+    if payload.identifier != expected_identifier or payload.password != expected_password:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+        )
+    access_token = create_access_token({"sub": payload.identifier})
+    return TokenResponse(token=access_token)
