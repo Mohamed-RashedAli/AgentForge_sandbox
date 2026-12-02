@@ -1,0 +1,1 @@
+fastapi[standard]\nuvicorn\nsqlmodel\npython-jose[cryptography]\npasslib[bcrypt]\n
