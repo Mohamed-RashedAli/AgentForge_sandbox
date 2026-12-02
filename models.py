@@ -1,0 +1,1 @@
+from sqlmodel import SQLModel, Field\n\nclass User(SQLModel, table=True):\n    id: str = Field(primary_key=True)\n    email: str = Field(index=True, nullable=False, unique=True)\n    hashed_password: str = Field(nullable=False)\n
